@@ -1,0 +1,12 @@
+# Lista blanca de IPs administrativas
+/ip firewall address-list
+add list=IPs_Administradores address=192.168.100.10 comment="Admin principal"
+add list=IPs_Administradores address=192.168.100.20 comment="Monitoreo"
+
+# Reglas de firewall chain=input
+/ip firewall filter
+add action=accept chain=input connection-state=established,related comment="Aceptar establecido"
+add action=drop chain=input connection-state=invalid comment="Descartar inválido"
+add action=accept chain=input src-address-list=IPs_Administradores comment="Acceso admin"
+add action=accept chain=input protocol=icmp limit=5,5:packet comment="ICMP limitado"
+add action=drop chain=input comment="Default-Drop"
