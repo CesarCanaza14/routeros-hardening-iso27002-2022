@@ -1,0 +1,10 @@
+# Crear grupo de soporte con privilegios limitados
+/user group add name=Soporte_Nivel1 privileges=read,winbox,web,!local,!telnet,!ssh,!reboot,!write,!policy,!test,!sniff
+
+# Usuario administrador principal
+/user add name=adm_jatungo_ccba group=full password="Jatungo$2026_Secure_Admin" comment="Admin principal ISP"
+
+# Usuario de monitoreo
+/user add name=mon_jatungo_soporte group=Soporte_Nivel1 password="Soporte_Read_Only_2026"
+
+/user disable admin
