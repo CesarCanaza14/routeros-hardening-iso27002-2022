@@ -1,12 +1,25 @@
-# Lista blanca de IPs administrativas
-/ip firewall address-list
-add list=IPs_Administradores address=192.168.100.10 comment="Admin principal"
-add list=IPs_Administradores address=192.168.100.20 comment="Monitoreo"
+# ==================== CONTROL 8.20 - SEGURIDAD EN REDES (Default-Drop) ====================
 
-# Reglas de firewall chain=input
-/ip firewall filter
-add action=accept chain=input connection-state=established,related comment="Aceptar establecido"
-add action=drop chain=input connection-state=invalid comment="Descartar inválido"
-add action=accept chain=input src-address-list=IPs_Administradores comment="Acceso admin"
-add action=accept chain=input protocol=icmp limit=5,5:packet comment="ICMP limitado"
-add action=drop chain=input comment="Default-Drop"
+# 1. Crear la lista blanca de IPs administrativas (direcciones confiables)
+ /ip firewall address-list
+add list=IPs_Administradores address=192.168.100.10 comment="Estación de trabajo del Administrador Técnico"
+add list=IPs_Administradores address=192.168.100.20 comment="Estación de Monitoreo Local del ISP"
+add list=IPs_Administradores address=192.168.100.0/24 comment="Segmento completo de Gestión (opcional)" disabled=yes
+
+# 2. Reglas del Firewall - Cadena INPUT (Protección del plano de control)
+ /ip firewall filter
+
+# Aceptar tráfico ya establecido y relacionado (esencial para DNS, NTP, respuestas, etc.)
+add action=accept chain=input connection-state=established,related comment="Aceptar tráfico establecido y relacionado"
+
+# Descartar paquetes inválidos
+add action=drop chain=input connection-state=invalid comment="Descartar conexiones inválidas"
+
+# Permitir acceso administrativo solo desde IPs de confianza
+add action=accept chain=input src-address-list=IPs_Administradores comment="Permitir acceso administrativo desde IPs autorizadas"
+
+# Permitir ICMP (Ping) controlado para diagnóstico (mitigación de Ping Flood)
+add action=accept chain=input protocol=icmp limit=5,5:packet comment="ICMP limitado - Mitigación Ping Flood"
+
+# Regla final Default-Drop (Bloquea todo lo demás)
+add action=drop chain=input comment="REGISTRO DEFENSIVO: Default-Drop - Bloquear todo lo no autorizado"
