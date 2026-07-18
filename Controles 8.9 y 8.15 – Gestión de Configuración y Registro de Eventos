@@ -1,8 +1,29 @@
+# ==================== CONTROLES 8.9 y 8.15 - GESTIÓN DE CONFIGURACIÓN Y REGISTRO DE EVENTOS ====================
 
-# Script de respaldos
-/system script add name=Respaldos_Programados source={...}  # (tu código actual)
+# 1. Script de respaldos automáticos cifrados (Control 8.9)
+ /system script
+add name=Respaldos_Programados owner=adm_jatungo_ccba source={
+    # Crear backup binario cifrado
+    /system backup save name=("Jatungo_Backup_" . [/system clock get date]) password="Cifrado_Respaldo_Jatungo_2026"
+    
+    # Exportar configuración en formato legible (.rsc)
+    /export file=("Jatungo_Script_" . [/system clock get date])
+    
+    :log info "=== Respaldo automático completado exitosamente - $([/system clock get date] $([/system clock get time])) ==="
+}
 
-/system scheduler add name=Ejecutar_Respaldo_Semanal ...
+# 2. Programar ejecución automática (cada domingo a las 02:00 AM)
+ /system scheduler
+add name=Ejecutar_Respaldo_Semanal on-event=Respaldos_Programados \
+    start-time=02:00:00 interval=7d comment="Backup semanal cifrado"
 
-# Syslog externo
-/system logging action add name=Syslog_Externo remote=192.168.100.50 ...
+# 3. Configuración de Syslog externo (Control 8.15)
+ /system logging action
+add name=Syslog_Externo remote=192.168.100.50 remote-port=514 target=remote \
+    comment="Envío de logs a servidor Syslog centralizado"
+
+ /system logging
+add action=Syslog_Externo topics=critical,error,account,warning \
+    comment="Logs de autenticación y eventos de seguridad"
+add action=Syslog_Externo topics=info \
+    comment="Logs informativos (opcional)"
