@@ -1,0 +1,9 @@
+# Deshabilitar servicios inseguros
+/ip service set [find] disabled=yes
+/ip service set winbox port=49152 disabled=no
+/ip service set ssh port=50022 disabled=no
+
+# Restringir MNDP
+/interface list add name=Interfaces_Seguras
+/interface list member add interface=ether2-LAN_Gestion list=Interfaces_Seguras
+/ip neighbor discovery-settings set discover-interface-list=Interfaces_Seguras
