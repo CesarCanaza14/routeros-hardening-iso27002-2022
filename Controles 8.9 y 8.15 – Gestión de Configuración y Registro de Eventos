@@ -1,1 +1,8 @@
 
+# Script de respaldos
+/system script add name=Respaldos_Programados source={...}  # (tu código actual)
+
+/system scheduler add name=Ejecutar_Respaldo_Semanal ...
+
+# Syslog externo
+/system logging action add name=Syslog_Externo remote=192.168.100.50 ...
